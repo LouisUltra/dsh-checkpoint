@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=./cordis-patch.schema.json
+---
+# @louisultra/dsh-checkpoint: stable Cordis entry IDs.
+# Cordis patch-list manifest (not RFC 6902 JSON-Patch).
+- insert:
+    - id: checkpoint
+      name: '@louisultra/dsh-checkpoint/core'
+
+    - id: tool-checkpoint
+      name: '@louisultra/dsh-checkpoint/tool'
+
+    # Bare package name entry so DSH's client plugin loader resolves
+    # package.json and mounts `dsh.client` cleanly alongside HTTP routes.
+    - id: checkpoint-client
+      name: '@louisultra/dsh-checkpoint'

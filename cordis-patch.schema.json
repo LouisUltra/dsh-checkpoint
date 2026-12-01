@@ -1,0 +1,30 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Cordis plugin patch list (dsh bundle patch manifest)",
+  "description": "Patch-list format consumed by cordis-plugin-include applyEntryPatches(): an ordered array of id-targeted overrides, disables, and insert lists.",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "id": { "type": "string" },
+      "name": { "type": "string" },
+      "insert": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": { "type": "string" },
+            "name": { "type": "string" },
+            "disabled": { "type": ["boolean", "string"] },
+            "inject": { "type": "array", "items": { "type": "string" } },
+            "config": { "type": "object" }
+          },
+          "required": ["id", "name"]
+        }
+      },
+      "disabled": { "type": ["boolean", "string"] },
+      "inject": { "type": "array", "items": { "type": "string" } },
+      "config": { "type": "object" }
+    }
+  }
+}

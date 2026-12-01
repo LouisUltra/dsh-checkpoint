@@ -1,0 +1,187 @@
+{
+  "id": "calculus-basics-v1",
+  "title": "一元微积分基础示例大纲",
+  "subject": "数学 · 微积分",
+  "version": "1.0.0",
+  "description": "面向大学一年级微积分基础模块的开放合成大纲，包含 3 章 8 个知识点、先修依赖图、期末专题复习轴及 6 道合成诊断题。",
+  "chapters": [
+    {
+      "id": "ch-limits",
+      "title": "第一章 函数极限与连续",
+      "sections": [
+        {
+          "id": "sec-limit-eval",
+          "title": "1.1 极限计算与连续性",
+          "topics": [
+            {
+              "id": "calc.limit-algebra",
+              "title": "有理化与等价无穷小求极限",
+              "description": "识别 0/0 型未定式，正确使用乘除因子等价无穷小替换，避免加减项误替。",
+              "prerequisites": []
+            },
+            {
+              "id": "calc.continuity",
+              "title": "间断点分类与闭区间连续性质",
+              "description": "判断左右极限存在性以区分可去、跳跃与无穷间断点，应用零点定理。",
+              "prerequisites": ["calc.limit-algebra"]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch-derivatives",
+      "title": "第二章 导数与微分应用",
+      "sections": [
+        {
+          "id": "sec-diff-rules",
+          "title": "2.1 求导法则",
+          "topics": [
+            {
+              "id": "calc.chain-rule",
+              "title": "复合函数链式法则与隐函数求导",
+              "description": "逐层展开复合求导并保持对中间变量的准确追踪。",
+              "prerequisites": ["calc.limit-algebra"]
+            },
+            {
+              "id": "calc.lhopital",
+              "title": "洛必达法则与泰勒展开求极限",
+              "description": "核验未定式前提条件，结合低阶麦克劳林展开处理复杂极限。",
+              "prerequisites": ["calc.limit-algebra", "calc.chain-rule"]
+            }
+          ]
+        },
+        {
+          "id": "sec-diff-app",
+          "title": "2.2 单调性与极值",
+          "topics": [
+            {
+              "id": "calc.extrema",
+              "title": "驻点判定、单调区间与凹凸拐点",
+              "description": "利用一阶与二阶导数符号划分单调性与凹凸性并验证定义域端点。",
+              "prerequisites": ["calc.continuity", "calc.chain-rule"]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch-integrals",
+      "title": "第三章 积分及其应用",
+      "sections": [
+        {
+          "id": "sec-int-tech",
+          "title": "3.1 积分技巧",
+          "topics": [
+            {
+              "id": "calc.substitution",
+              "title": "第一/第二类换元积分法",
+              "description": "凑微分与三角/根式代换，定积分换元同步改上下限。",
+              "prerequisites": ["calc.chain-rule"]
+            },
+            {
+              "id": "calc.by-parts",
+              "title": "分部积分法",
+              "description": "按对、反、幂、三、指顺序选取 u 与 dv，处理循环分部积分。",
+              "prerequisites": ["calc.chain-rule", "calc.substitution"]
+            }
+          ]
+        },
+        {
+          "id": "sec-int-app",
+          "title": "3.2 定积分几何应用",
+          "topics": [
+            {
+              "id": "calc.definite-area",
+              "title": "变上限积分与平面图形面积/体积",
+              "description": "求变上限积分导数，正确选取微元并处理曲线交点分段积分。",
+              "prerequisites": ["calc.extrema", "calc.substitution", "calc.by-parts"]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "reviewAxis": {
+    "title": "微积分期末综合复习轴",
+    "units": [
+      {
+        "id": "rev-limit-tool",
+        "title": "专题一：未定式极限与连续性",
+        "topicIds": ["calc.limit-algebra", "calc.continuity", "calc.lhopital"]
+      },
+      {
+        "id": "rev-diff-curve",
+        "title": "专题二：求导与函数性态分析",
+        "topicIds": ["calc.chain-rule", "calc.extrema"]
+      },
+      {
+        "id": "rev-integral-core",
+        "title": "专题三：不定积分与定积分综合",
+        "topicIds": ["calc.substitution", "calc.by-parts", "calc.definite-area"]
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "calc-001",
+      "stem": "计算极限 lim_{x->0} (tan(x) - sin(x)) / x^3。",
+      "topicIds": ["calc.limit-algebra", "calc.lhopital"],
+      "difficulty": 2,
+      "answer": "1/2",
+      "solutionHint": "切勿在相减项直接把 tan(x) 和 sin(x) 同时替成 x；提取 sin(x)*(1-cos(x))/(x^3*cos(x)) 后再用等价无穷小。",
+      "source": "合成示例题库",
+      "tags": ["等价无穷小", "易错"]
+    },
+    {
+      "id": "calc-002",
+      "stem": "判断函数 f(x) = (x^2 - 1) / (x^2 - 3x + 2) 在 x = 1 与 x = 2 处的间断点类型。",
+      "topicIds": ["calc.continuity"],
+      "difficulty": 2,
+      "answer": "x = 1 为可去间断点（极限为 -2），x = 2 为无穷间断点",
+      "solutionHint": "因式分解为 (x+1)/(x-2)（x!=1），分别考察两处极限。",
+      "source": "合成示例题库",
+      "tags": ["间断点"]
+    },
+    {
+      "id": "calc-003",
+      "stem": "设 y = ln(x + sqrt(x^2 + 1))，求导数 dy/dx。",
+      "topicIds": ["calc.chain-rule"],
+      "difficulty": 2,
+      "answer": "1 / sqrt(x^2 + 1)",
+      "solutionHint": "由链式法则先对外层 ln 求导，再对内层 x + sqrt(x^2+1) 求导并通分约去公因式。",
+      "source": "合成示例题库",
+      "tags": ["链式法则"]
+    },
+    {
+      "id": "calc-004",
+      "stem": "求函数 f(x) = x^3 - 3x^2 - 9x + 5 在闭区间 [-2, 4] 上的最大值与最小值。",
+      "topicIds": ["calc.extrema"],
+      "difficulty": 2,
+      "answer": "最大值 f(-1) = 10，最小值 f(3) = -22",
+      "solutionHint": "令 f'(x) = 3(x-3)(x+1) = 0 得驻点 -1 和 3，连同端点 -2 与 4 一并比较函数值。",
+      "source": "合成示例题库",
+      "tags": ["闭区间最值"]
+    },
+    {
+      "id": "calc-005",
+      "stem": "计算不定积分 integral x * e^(2x) dx。",
+      "topicIds": ["calc.by-parts"],
+      "difficulty": 2,
+      "answer": "(1/2)*x*e^(2x) - (1/4)*e^(2x) + C",
+      "solutionHint": "令 u = x，dv = e^(2x) dx，则 v = (1/2)e^(2x)，注意凑微分系数 1/2。",
+      "source": "合成示例题库",
+      "tags": ["分部积分"]
+    },
+    {
+      "id": "calc-006",
+      "stem": "求由曲线 y = x^2 与直线 y = 2x 所围成的平面图形面积。",
+      "topicIds": ["calc.definite-area", "calc.substitution"],
+      "difficulty": 3,
+      "answer": "4/3",
+      "solutionHint": "先求交点 x = 0 与 x = 2，区间内 2x >= x^2，计算 integral_0^2 (2x - x^2) dx = 4 - 8/3 = 4/3。",
+      "source": "合成示例题库",
+      "tags": ["定积分面积"]
+    }
+  ]
+}

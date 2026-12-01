@@ -1,0 +1,222 @@
+{
+  "id": "mechanics-intro-v1",
+  "title": "基础物理力学示例大纲",
+  "subject": "物理 · 力学",
+  "version": "1.0.0",
+  "description": "面向高中与大学一年级力学模块的开放合成大纲，包含 3 章 10 个知识点、先修依赖图、专题复习轴及 8 道合成诊断题。",
+  "chapters": [
+    {
+      "id": "ch-kinematics",
+      "title": "第一章 质点运动学",
+      "sections": [
+        {
+          "id": "sec-1d",
+          "title": "1.1 直线运动与矢量基础",
+          "topics": [
+            {
+              "id": "mech.vec-decomp",
+              "title": "矢量正交分解与合成",
+              "description": "在直角坐标系中分解位移、速度与力矢量，明确三角函数投影符号。",
+              "prerequisites": []
+            },
+            {
+              "id": "mech.uniform-accel",
+              "title": "匀变速直线运动规律",
+              "description": "速度-时间、位移-时间关系及 v-t 图像面积与斜率含义。",
+              "prerequisites": ["mech.vec-decomp"]
+            }
+          ]
+        },
+        {
+          "id": "sec-2d",
+          "title": "1.2 抛体与圆周运动",
+          "topics": [
+            {
+              "id": "mech.projectile",
+              "title": "平抛与斜抛运动分解",
+              "description": "将二维抛体运动分解为水平匀速与竖直匀变速两个独立分量。",
+              "prerequisites": ["mech.vec-decomp", "mech.uniform-accel"]
+            },
+            {
+              "id": "mech.circular",
+              "title": "匀速与变速圆周运动向心加速度",
+              "description": "角速度、线速度、法向与切向加速度的矢量表达。",
+              "prerequisites": ["mech.vec-decomp"]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch-newton",
+      "title": "第二章 牛顿运动定律",
+      "sections": [
+        {
+          "id": "sec-fbd",
+          "title": "2.1 受力分析与连接体",
+          "topics": [
+            {
+              "id": "mech.free-body",
+              "title": "隔离法与整体法受力分析",
+              "description": "准确绘制重力、弹力、摩擦力与绳拉力的隔离体图，避免漏力或添力。",
+              "prerequisites": ["mech.vec-decomp"]
+            },
+            {
+              "id": "mech.friction",
+              "title": "静摩擦与滑动摩擦临界判定",
+              "description": "区分静摩擦被动范围与滑动摩擦恒定值，判定相对滑动临界加速度。",
+              "prerequisites": ["mech.free-body"]
+            },
+            {
+              "id": "mech.newton-second",
+              "title": "牛顿第二定律列式与连接体动力学",
+              "description": "结合坐标系正交分解建立动力学方程组并求解加速度与内力。",
+              "prerequisites": ["mech.uniform-accel", "mech.free-body", "mech.friction"]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch-energy-momentum",
+      "title": "第三章 能量与动量守恒",
+      "sections": [
+        {
+          "id": "sec-work-energy",
+          "title": "3.1 功、动能定理与机械能",
+          "topics": [
+            {
+              "id": "mech.work-kinetic",
+              "title": "变力做功与动能定理",
+              "description": "合外力做功等于动能增量，处理曲面与摩擦力做功过程。",
+              "prerequisites": ["mech.vec-decomp", "mech.free-body"]
+            },
+            {
+              "id": "mech.energy-conserv",
+              "title": "机械能守恒条件与势能转化",
+              "description": "判定保守力做功边界，处理重力势能与弹性势能综合过程。",
+              "prerequisites": ["mech.work-kinetic", "mech.circular"]
+            }
+          ]
+        },
+        {
+          "id": "sec-momentum",
+          "title": "3.2 冲量与动量守恒",
+          "topics": [
+            {
+              "id": "mech.momentum-collision",
+              "title": "动量守恒与弹性/非弹性碰撞",
+              "description": "识别系统合外力为零的方向，联立动量守恒与能量变化求碰后速度。",
+              "prerequisites": ["mech.newton-second", "mech.energy-conserv"]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "reviewAxis": {
+    "title": "力学综合专题复习轴",
+    "units": [
+      {
+        "id": "rev-force-motion",
+        "title": "专题一：受力分析与动力学建模",
+        "description": "打通矢量分解、摩擦力临界判断与牛顿第二定律联立求解。",
+        "topicIds": ["mech.vec-decomp", "mech.free-body", "mech.friction", "mech.newton-second"]
+      },
+      {
+        "id": "rev-curve-energy",
+        "title": "专题二：曲线运动与能量守恒",
+        "description": "聚焦抛体、圆周运动及竖直面轨道机械能综合题。",
+        "topicIds": ["mech.projectile", "mech.circular", "mech.work-kinetic", "mech.energy-conserv"]
+      },
+      {
+        "id": "rev-collision",
+        "title": "专题三：多过程碰撞与守恒律",
+        "description": "训练板块模型、弹簧碰撞中的动量与能量分阶段分析。",
+        "topicIds": ["mech.newton-second", "mech.energy-conserv", "mech.momentum-collision"]
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "mech-001",
+      "stem": "质量为 2 kg 的物块置于倾角为 30° 的光滑斜面上，求重力沿斜面向下与垂直斜面方向的分力大小（取 g = 10 m/s^2）。",
+      "topicIds": ["mech.vec-decomp"],
+      "difficulty": 1,
+      "answer": "沿斜面向下 10 N，垂直斜面 10*sqrt(3) N（约 17.32 N）",
+      "solutionHint": "画直角三角形确认 30° 角位于重力与法线之间，切忌把 sin 与 cos 对调。",
+      "source": "合成示例题库",
+      "tags": ["基础", "斜面"]
+    },
+    {
+      "id": "mech-002",
+      "stem": "一辆实验小车从静止开始以 2.0 m/s^2 匀加速行驶 4 s 后匀速 3 s，再以 -4.0 m/s^2 减速至静止，求全程总位移。",
+      "topicIds": ["mech.uniform-accel"],
+      "difficulty": 2,
+      "answer": "48 m",
+      "solutionHint": "画 v-t 梯形图：加速段 16 m，匀速段 24 m，减速用时 2 s 位移 8 m，合计 48 m。",
+      "source": "合成示例题库",
+      "tags": ["图像法"]
+    },
+    {
+      "id": "mech-003",
+      "stem": "小球从高 20 m 的平台以 15 m/s 的初速度水平抛出（不计阻力，g = 10 m/s^2），求落地时的水平射程及速度方向与水平面夹角的正切值。",
+      "topicIds": ["mech.projectile"],
+      "difficulty": 2,
+      "answer": "水平射程 30 m，tan(theta) = 4/3",
+      "solutionHint": "竖直自由落体 t = sqrt(2h/g) = 2 s，vy = 20 m/s，故 x = vx*t = 30 m，tan(theta) = vy/vx。",
+      "source": "合成示例题库",
+      "tags": ["抛体"]
+    },
+    {
+      "id": "mech-004",
+      "stem": "质量为 0.5 kg 的小球用长 0.8 m 的轻绳系住，在竖直面内做圆周运动，恰能通过最高点（g = 10 m/s^2）。求小球通过最低点时的速度大小及绳子拉力。",
+      "topicIds": ["mech.circular", "mech.energy-conserv"],
+      "difficulty": 3,
+      "answer": "v_bottom = sqrt(40) m/s（约 6.32 m/s），拉力 T = 30 N",
+      "solutionHint": "最高点临界 v_top = sqrt(gR)，由机械能守恒得 v_bottom^2 = 5gR，最低点 T - mg = m*v^2/R = 5mg。",
+      "source": "合成示例题库",
+      "tags": ["竖直圆周", "临界"]
+    },
+    {
+      "id": "mech-005",
+      "stem": "质量 m_A = 2 kg 的木块叠放在 m_B = 4 kg 的长木板上，B 置于光滑水平面，A、B 间静摩擦因数 mu = 0.3（g = 10 m/s^2）。现对 B 施加水平拉力 F，求 A、B 恰好发生相对滑动时的临界拉力 F_max。",
+      "topicIds": ["mech.friction", "mech.newton-second"],
+      "difficulty": 3,
+      "answer": "F_max = 18 N",
+      "solutionHint": "隔离 A 得最大加速度 a_max = mu*g = 3 m/s^2；再整体法 F_max = (m_A + m_B) * a_max = 18 N。",
+      "source": "合成示例题库",
+      "tags": ["板块模型", "临界摩擦"]
+    },
+    {
+      "id": "mech-006",
+      "stem": "倾角 37°（sin37°=0.6, cos37°=0.8）的固定斜面上，质量 5 kg 的物块受沿斜面向上 50 N 的恒力作用，从静止向上滑行 4 m。已知动摩擦因数 mu = 0.25，g = 10 m/s^2，求末速度大小。",
+      "topicIds": ["mech.free-body", "mech.newton-second"],
+      "difficulty": 3,
+      "answer": "4 m/s",
+      "solutionHint": "沿斜面合力 F_net = 50 - mg*sin37° - mu*mg*cos37° = 50 - 30 - 10 = 10 N，a = 2 m/s^2，v = sqrt(2as)。",
+      "source": "合成示例题库",
+      "tags": ["斜面动力学"]
+    },
+    {
+      "id": "mech-007",
+      "stem": "质量 1 kg 的滑块以 6 m/s 的初速度冲上粗糙固定圆弧轨道，到达高 1.2 m 处速度减为零（g = 10 m/s^2），求滑块上滑过程中克服摩擦力做的功。",
+      "topicIds": ["mech.work-kinetic"],
+      "difficulty": 2,
+      "answer": "6 J",
+      "solutionHint": "用动能定理：-mgh - W_f = 0 - 0.5*m*v0^2，代入得 W_f = 18 - 12 = 6 J。",
+      "source": "合成示例题库",
+      "tags": ["动能定理"]
+    },
+    {
+      "id": "mech-008",
+      "stem": "光滑水平面上，质量 2 kg 的滑块甲以 6 m/s 速度与静止的 4 kg 滑块乙发生一维完全弹性正碰，求碰撞后甲、乙的速度及方向。",
+      "topicIds": ["mech.momentum-collision", "mech.energy-conserv"],
+      "difficulty": 4,
+      "answer": "v1' = -2 m/s（反向），v2' = +4 m/s（同向）",
+      "solutionHint": "联立 m1*v1 = m1*v1' + m2*v2' 与弹性碰撞相对速度反向关系 v1 - 0 = v2' - v1'。",
+      "source": "合成示例题库",
+      "tags": ["弹性碰撞", "守恒"]
+    }
+  ]
+}
