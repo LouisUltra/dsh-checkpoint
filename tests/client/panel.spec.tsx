@@ -212,7 +212,23 @@ describe('Checkpoint 4-tab panel UI', () => {
     expect(fetchMock.mock.calls.some(call => String(call[0]) === '/api/checkpoint/sheet')).toBe(true)
   })
 
-  it('records an inline mistake with root defect topic in the items tab', async () => {
+  it('expands inline Concept Diagnostic Drawer and jumps directly to filtered practice', async () => {
+    const Panel = loadPanel()
+    render(React.createElement(Panel))
+    await waitFor(() => expect(screen.getByText('58%')).toBeTruthy())
+
+    fireEvent.click(screen.getByRole('button', { name: '知识热力树' }))
+    const conceptTitle = await screen.findByText('矢量正交分解与合成')
+    fireEvent.click(conceptTitle)
+
+    expect(await screen.findByTestId('concept-drawer-mech.vec-decomp')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: '立即针对练习 →' }))
+
+    await waitFor(() => expect(screen.getByText(/聚焦：矢量正交分解与合成/)).toBeTruthy())
+    expect(screen.getByText('斜面重力分解基础题')).toBeTruthy()
+  })
+
+  it('records an inline mistake using A/B/C/D choice rows, attribution callout, and mastery delta display', async () => {
     const fetchMock = mockFetch()
     const Panel = loadPanel()
     render(React.createElement(Panel))
@@ -222,12 +238,17 @@ describe('Checkpoint 4-tab panel UI', () => {
     expect(await screen.findByText('斜面重力分解基础题')).toBeTruthy()
 
     fireEvent.click(screen.getAllByRole('button', { name: '记录作答' })[0]!)
+    expect(screen.getByTestId('checkpoint-attribution-callout')).toBeTruthy()
+    const radios = screen.getAllByRole('radio')
+    expect(radios.length).toBe(4)
+    fireEvent.click(radios[2]!)
     fireEvent.click(screen.getByRole('button', { name: '提交记录' }))
-    await waitFor(() => expect(screen.getByText(/已记录 mech-001/)).toBeTruthy())
+    await waitFor(() => expect(screen.getByTestId('checkpoint-mastery-delta')).toBeTruthy())
+    expect(screen.getByText(/已记录 mech-001/)).toBeTruthy()
     expect(fetchMock.mock.calls.some(call => String(call[0]) === '/api/checkpoint/attempts')).toBe(true)
   })
 
-  it('renders bundled skill and toggles Markdown preview in export tab', async () => {
+  it('renders bundled skill, elevated A4 paper-on-desk frame, and Markdown preview in export tab', async () => {
     const Panel = loadPanel()
     render(React.createElement(Panel))
     await waitFor(() => expect(screen.getByText('58%')).toBeTruthy())
@@ -236,6 +257,7 @@ describe('Checkpoint 4-tab panel UI', () => {
     expect(await screen.findByText('error-diagnosis')).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: '生成并保存复习卷' }))
     await waitFor(() => expect(screen.getByTitle('A4 复习卷预览')).toBeTruthy())
+    expect(screen.getByTestId('checkpoint-a4-desk')).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Markdown' }))
     expect(screen.getByText(/# 复习卷/)).toBeTruthy()
   })
@@ -302,11 +324,12 @@ describe('Checkpoint 4-tab panel UI', () => {
     expect(screen.getByRole('button', { name: '加载大纲' })).toBeTruthy()
   })
 
-  it('uses native EduWork --dsw-alias theme tokens without hardcoded dark-on-dark fallback text or white buttons', () => {
+  it('uses native EduWork --dsw-alias brand & surface tokens without hardcoded emerald, royal blue, or dark-on-dark fallback text', () => {
     const source = readFileSync(BUNDLE, 'utf8')
     expect(source).toContain('var(--dsw-alias-label-primary, inherit)')
+    expect(source).toContain('var(--dsw-alias-button-primary-fill, var(--dsw-alias-brand-primary, #9b1c31))')
     expect(source).toContain('var(--dsw-alias-bg-layer-1, transparent)')
     expect(source).toContain('var(--dsw-alias-bg-layer-2, rgba(128,128,128,.18))')
-    expect(source).not.toMatch(/--dsh-text-primary|--dsh-surface|--dsh-border|#111827|#4b5563|#6b7280|#e2e8f0/)
+    expect(source).not.toMatch(/--dsh-text-primary|--dsh-surface|--dsh-border|#111827|#4b5563|#6b7280|#e2e8f0|#0f766e|#1d4ed8/)
   })
 })
