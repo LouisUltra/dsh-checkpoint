@@ -301,4 +301,12 @@ describe('Checkpoint 4-tab panel UI', () => {
     await waitFor(() => expect(screen.getByText('尚未加载课程大纲')).toBeTruthy())
     expect(screen.getByRole('button', { name: '加载大纲' })).toBeTruthy()
   })
+
+  it('uses native EduWork --dsw-alias theme tokens without hardcoded dark-on-dark fallback text or white buttons', () => {
+    const source = readFileSync(BUNDLE, 'utf8')
+    expect(source).toContain('var(--dsw-alias-label-primary, inherit)')
+    expect(source).toContain('var(--dsw-alias-bg-layer-1, transparent)')
+    expect(source).toContain('var(--dsw-alias-bg-layer-2, rgba(128,128,128,.18))')
+    expect(source).not.toMatch(/--dsh-text-primary|--dsh-surface|--dsh-border|#111827|#4b5563|#6b7280|#e2e8f0/)
+  })
 })

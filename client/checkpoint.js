@@ -50,10 +50,10 @@ window.__ModuleLoader__.load({
     // ------------------------------------------------------------ Styles & tokens
 
     const STATUS_META = {
-      mastered: { label: '已掌握', color: '#059669', bg: 'rgba(5,150,105,.12)', border: 'rgba(5,150,105,.35)' },
-      needs_review: { label: '待巩固', color: '#d97706', bg: 'rgba(217,119,6,.12)', border: 'rgba(217,119,6,.35)' },
-      weak: { label: '薄弱', color: '#dc2626', bg: 'rgba(220,38,38,.12)', border: 'rgba(220,38,38,.38)' },
-      unpracticed: { label: '未练', color: '#64748b', bg: 'rgba(100,116,139,.12)', border: 'rgba(100,116,139,.3)' },
+      mastered: { label: '已掌握', color: 'var(--dsw-alias-state-success-primary, #059669)', bg: 'rgba(16,185,129,.13)', border: 'rgba(16,185,129,.36)' },
+      needs_review: { label: '待巩固', color: 'var(--dsw-alias-state-warn-primary, #d97706)', bg: 'rgba(217,119,6,.13)', border: 'rgba(217,119,6,.36)' },
+      weak: { label: '薄弱', color: 'var(--dsw-alias-state-error-primary, #dc2626)', bg: 'rgba(239,68,68,.13)', border: 'rgba(239,68,68,.38)' },
+      unpracticed: { label: '未练', color: 'var(--dsw-alias-label-secondary, #64748b)', bg: 'var(--dsw-alias-interactive-bg-hover, rgba(100,116,139,.12))', border: 'var(--dsw-alias-border-l2, rgba(100,116,139,.3))' },
     }
 
     const CAUSE_LABELS = {
@@ -66,64 +66,69 @@ window.__ModuleLoader__.load({
     const S = {
       wrap: {
         display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0,
-        fontSize: 13, color: 'var(--dsh-text-primary, #111827)',
+        fontSize: 13, color: 'var(--dsw-alias-label-primary, inherit)',
         fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Helvetica Neue", sans-serif',
       },
       head: {
-        display: 'flex', alignItems: 'center', gap: 10, padding: '11px 16px',
-        borderBottom: '1px solid var(--dsh-border, rgba(120,120,120,.22))', flexShrink: 0,
+        display: 'flex', alignItems: 'center', gap: 10, padding: '11px 16px', flexWrap: 'wrap',
+        borderBottom: '1px solid var(--dsw-alias-border-l2, rgba(128,128,128,.24))', flexShrink: 0,
       },
       title: { fontSize: 14, fontWeight: 650, display: 'flex', alignItems: 'center', gap: 8 },
       badgeMuted: {
         fontSize: 11, fontWeight: 500, padding: '2px 7px', borderRadius: 99,
-        background: 'var(--dsh-fill-secondary, rgba(120,120,120,.12))',
-        color: 'var(--dsh-text-secondary, #4b5563)',
+        background: 'var(--dsw-alias-interactive-bg-hover, rgba(128,128,128,.12))',
+        color: 'var(--dsw-alias-label-secondary, inherit)',
       },
       tabs: {
         display: 'flex', gap: 2, marginLeft: 'auto',
-        background: 'var(--dsh-fill-secondary, rgba(120,120,120,.1))', padding: 3, borderRadius: 9,
+        background: 'var(--dsw-alias-interactive-bg-hover, rgba(128,128,128,.1))', padding: 3, borderRadius: 9,
       },
       tab: {
-        border: 'none', background: 'transparent', cursor: 'pointer', fontSize: 12.5,
-        padding: '5px 12px', borderRadius: 7, color: 'var(--dsh-text-secondary, #4b5563)',
+        border: '1px solid transparent', background: 'transparent', cursor: 'pointer', fontSize: 12.5,
+        padding: '5px 12px', borderRadius: 7, color: 'var(--dsw-alias-label-secondary, inherit)',
       },
       tabOn: {
-        background: 'var(--dsh-surface, #ffffff)', color: 'var(--dsh-text-primary, #111827)',
+        background: 'var(--dsw-alias-bg-layer-2, rgba(128,128,128,.18))',
+        color: 'var(--dsw-alias-label-primary, inherit)',
+        border: '1px solid var(--dsw-alias-border-l1, transparent)',
         fontWeight: 600, boxShadow: '0 1px 2px rgba(0,0,0,.12)',
       },
       body: { overflow: 'auto', padding: '16px 18px 28px', minHeight: 0, flex: 1 },
       toolbar: { display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginBottom: 12 },
       btn: {
-        border: '1px solid var(--dsh-border, rgba(120,120,120,.32))', background: 'transparent',
+        border: '1px solid var(--dsw-alias-border-l2, rgba(128,128,128,.32))',
+        background: 'var(--dsw-alias-bg-layer-1, transparent)',
         cursor: 'pointer', fontSize: 12, padding: '4px 10px', borderRadius: 7, color: 'inherit',
       },
       btnPrimary: {
         border: '1px solid transparent', background: '#0f766e', color: '#ffffff',
         cursor: 'pointer', fontSize: 12, fontWeight: 500, padding: '5px 12px', borderRadius: 7,
       },
-      hint: { color: 'var(--dsh-text-tertiary, #6b7280)', fontSize: 12, lineHeight: 1.55 },
+      hint: { color: 'var(--dsw-alias-label-tertiary, var(--dsw-alias-label-secondary, inherit))', fontSize: 12, lineHeight: 1.55 },
       card: {
-        border: '1px solid var(--dsh-border, rgba(120,120,120,.22))',
+        border: '1px solid var(--dsw-alias-border-l2, rgba(128,128,128,.24))',
         borderRadius: 10, padding: '11px 13px', marginBottom: 10,
-        background: 'var(--dsh-surface, transparent)',
+        background: 'var(--dsw-alias-bg-layer-1, transparent)',
       },
       code: {
         fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
-        fontSize: 11.5, color: 'var(--dsh-text-secondary, #4b5563)',
+        fontSize: 11.5, color: 'var(--dsw-alias-label-secondary, inherit)',
       },
       select: {
         fontSize: 12, padding: '5px 8px', borderRadius: 7, maxWidth: 340,
-        border: '1px solid var(--dsh-border, rgba(120,120,120,.32))',
-        background: 'var(--dsh-surface, transparent)', color: 'inherit',
+        border: '1px solid var(--dsw-alias-border-l2, rgba(128,128,128,.32))',
+        background: 'var(--dsw-specific-input-major, var(--dsw-alias-bg-layer-2, transparent))',
+        color: 'var(--dsw-alias-label-primary, inherit)',
       },
       input: {
         fontSize: 12, padding: '5px 8px', borderRadius: 7, boxSizing: 'border-box',
-        border: '1px solid var(--dsh-border, rgba(120,120,120,.32))',
-        background: 'var(--dsh-surface, transparent)', color: 'inherit', outline: 'none',
+        border: '1px solid var(--dsw-alias-border-l2, rgba(128,128,128,.32))',
+        background: 'var(--dsw-specific-input-major, var(--dsw-alias-bg-layer-2, transparent))',
+        color: 'var(--dsw-alias-label-primary, inherit)', outline: 'none',
       },
       stat: { display: 'flex', gap: 18, flexWrap: 'wrap', marginBottom: 12, alignItems: 'flex-start' },
       statNum: { fontSize: 17, fontWeight: 650, lineHeight: 1.15 },
-      statLabel: { color: 'var(--dsh-text-tertiary, #6b7280)', fontSize: 11.5, marginTop: 2 },
+      statLabel: { color: 'var(--dsw-alias-label-tertiary, var(--dsw-alias-label-secondary, inherit))', fontSize: 11.5, marginTop: 2 },
       pill: (status) => {
         const m = STATUS_META[status] || STATUS_META.unpracticed
         return {
@@ -159,11 +164,19 @@ window.__ModuleLoader__.load({
 
     function MasteryBar(props) {
       const pct = Math.max(0, Math.min(100, Number(props.pct) || 0))
-      const color = props.status ? (STATUS_META[props.status]?.color || '#64748b') : (pct >= 80 ? '#059669' : pct >= 55 ? '#d97706' : pct > 0 ? '#dc2626' : '#cbd5e1')
+      const color = props.status
+        ? (STATUS_META[props.status]?.color || 'var(--dsw-alias-label-secondary, #64748b)')
+        : (pct >= 80
+            ? STATUS_META.mastered.color
+            : pct >= 55
+              ? STATUS_META.needs_review.color
+              : pct > 0
+                ? STATUS_META.weak.color
+                : 'var(--dsw-alias-border-l2, #94a3b8)')
       return h('div', {
         style: {
           width: props.width || 110, height: 7, borderRadius: 99,
-          background: 'var(--dsh-fill-secondary, rgba(120,120,120,.16))', overflow: 'hidden', flexShrink: 0,
+          background: 'var(--dsw-alias-interactive-bg-hover, rgba(128,128,128,.16))', overflow: 'hidden', flexShrink: 0,
         },
       }, h('div', { style: { width: `${pct}%`, height: '100%', background: color, borderRadius: 99 } }))
     }
@@ -190,7 +203,7 @@ window.__ModuleLoader__.load({
         }
       }
 
-      return h('div', { style: { ...S.card, background: 'var(--dsh-fill-secondary, rgba(120,120,120,.05))' } },
+      return h('div', { style: { ...S.card, background: 'var(--dsw-alias-bg-layer-2, rgba(128,128,128,.06))' } },
         h('div', { style: { ...S.toolbar, marginBottom: err ? 6 : 0 } },
           h('span', { style: { fontWeight: 600, fontSize: 12.5 } }, '加载开放课程大纲'),
           h('select', { 'aria-label': '选择课程大纲', value: source, onChange: (e) => setSource(e.target.value), style: S.select },
@@ -198,7 +211,7 @@ window.__ModuleLoader__.load({
           h('button', { onClick: load, disabled: busy, style: { ...S.btnPrimary, opacity: busy ? 0.6 : 1 } },
             busy ? '加载中…' : '加载大纲'),
         ),
-        err ? h('div', { style: { ...S.hint, color: '#dc2626' } }, err) : null,
+        err ? h('div', { style: { ...S.hint, color: 'var(--dsw-alias-state-error-primary, #dc2626)' } }, err) : null,
       )
     }
 
@@ -225,24 +238,24 @@ window.__ModuleLoader__.load({
                 h('button', { onClick: onReload, style: { ...S.btn, marginLeft: 'auto' } }, '刷新'),
               ),
               h('div', { style: S.stat },
-                h(Stat, { value: `${sum.masteryPct}%`, label: '综合掌握度', color: '#0f766e' }),
-                h(Stat, { value: sum.mastered, label: '已掌握', color: '#059669' }),
-                h(Stat, { value: sum.needsReview, label: '待巩固', color: '#d97706' }),
-                h(Stat, { value: sum.weak, label: '薄弱', color: '#dc2626' }),
-                h(Stat, { value: sum.unpracticed, label: '未练', color: '#64748b' }),
+                h(Stat, { value: `${sum.masteryPct}%`, label: '综合掌握度', color: 'var(--dsw-alias-state-business-primary, #0f766e)' }),
+                h(Stat, { value: sum.mastered, label: '已掌握', color: STATUS_META.mastered.color }),
+                h(Stat, { value: sum.needsReview, label: '待巩固', color: STATUS_META.needs_review.color }),
+                h(Stat, { value: sum.weak, label: '薄弱', color: STATUS_META.weak.color }),
+                h(Stat, { value: sum.unpracticed, label: '未练', color: STATUS_META.unpracticed.color }),
                 h(Stat, { value: `${sum.totalItems} 题 / ${sum.totalAttempts} 次`, label: '题库与作答' }),
               ),
               h('div', {
                 'aria-label': '掌握分布条',
                 style: {
                   display: 'flex', height: 10, borderRadius: 99, overflow: 'hidden',
-                  marginBottom: 12, background: '#e2e8f0',
+                  marginBottom: 12, background: 'var(--dsw-alias-interactive-bg-hover, rgba(128,128,128,.18))',
                 },
               },
-                h('div', { style: { width: `${(sum.mastered / total) * 100}%`, background: '#059669' } }),
-                h('div', { style: { width: `${(sum.needsReview / total) * 100}%`, background: '#d97706' } }),
-                h('div', { style: { width: `${(sum.weak / total) * 100}%`, background: '#dc2626' } }),
-                h('div', { style: { width: `${(sum.unpracticed / total) * 100}%`, background: '#cbd5e1' } }),
+                h('div', { style: { width: `${(sum.mastered / total) * 100}%`, background: STATUS_META.mastered.color } }),
+                h('div', { style: { width: `${(sum.needsReview / total) * 100}%`, background: STATUS_META.needs_review.color } }),
+                h('div', { style: { width: `${(sum.weak / total) * 100}%`, background: STATUS_META.weak.color } }),
+                h('div', { style: { width: `${(sum.unpracticed / total) * 100}%`, background: 'var(--dsw-alias-border-l2, rgba(128,128,128,.35))' } }),
               ),
               h('div', { style: { ...S.card, display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' } },
                 h('span', { style: { fontWeight: 600, fontSize: 12.5 } }, '错因分布'),
@@ -254,7 +267,7 @@ window.__ModuleLoader__.load({
                 ? h('div', { style: S.card }, h('div', { style: S.hint }, '当前无薄弱或待巩固知识点；可在「题库与作答」页签录入练习与错因。'))
                 : h('div', null, ...ranked.map((t, idx) => h('div', { key: t.topicId, style: S.card },
                     h('div', { style: { display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4, flexWrap: 'wrap' } },
-                      h('span', { style: { fontWeight: 700, color: '#0f766e' } }, `#${idx + 1}`),
+                      h('span', { style: { fontWeight: 700, color: 'var(--dsw-alias-state-business-primary, #0f766e)' } }, `#${idx + 1}`),
                       h('span', { style: S.pill(t.status) }, STATUS_META[t.status]?.label || t.status),
                       h('span', { style: { fontWeight: 600 } }, t.title),
                       h('code', { style: S.code }, t.topicId),
@@ -265,10 +278,10 @@ window.__ModuleLoader__.load({
                       }, '生成补强卷'),
                     ),
                     h('div', { style: S.hint }, t.reason),
-                    h('div', { style: { display: 'flex', gap: 10, marginTop: 5, fontSize: 11.5, color: '#4b5563', flexWrap: 'wrap' } },
+                    h('div', { style: { display: 'flex', gap: 10, marginTop: 5, fontSize: 11.5, color: 'var(--dsw-alias-label-secondary, inherit)', flexWrap: 'wrap' } },
                       h('span', null, `直接作答：${t.testedCount} 次`),
                       h('span', null, `薄弱步骤归因：${t.defectCount} 次`),
-                      t.downstreamImpactCount > 0 ? h('span', { style: { color: '#b45309', fontWeight: 500 } }, `影响下游 ${t.downstreamImpactCount} 个知识点`) : null,
+                      t.downstreamImpactCount > 0 ? h('span', { style: { color: 'var(--dsw-alias-state-warn-primary, #d97706)', fontWeight: 500 } }, `影响下游 ${t.downstreamImpactCount} 个知识点`) : null,
                     ),
                   ))),
             ),
@@ -330,7 +343,7 @@ window.__ModuleLoader__.load({
                     key: tid,
                     style: {
                       display: 'flex', alignItems: 'center', gap: 8, padding: '6px 9px', borderRadius: 7,
-                      background: 'var(--dsh-fill-secondary, rgba(120,120,120,.05))', flexWrap: 'wrap',
+                      background: 'var(--dsw-alias-bg-layer-2, rgba(128,128,128,.06))', flexWrap: 'wrap',
                     },
                   },
                     h('span', { style: S.pill(t.status) }, STATUS_META[t.status]?.label || t.status),
@@ -360,9 +373,9 @@ window.__ModuleLoader__.load({
                   h('span', { style: S.hint }, `掌握 ${ch.mastered} · 待巩固 ${ch.needsReview} · 薄弱 ${ch.weak} · 未练 ${ch.unpracticed}`),
                 ),
                 !isCollapsed
-                  ? h('div', { style: { marginTop: 10, paddingLeft: 12, borderLeft: '2px solid rgba(120,120,120,.18)' } },
+                  ? h('div', { style: { marginTop: 10, paddingLeft: 12, borderLeft: '2px solid var(--dsw-alias-border-l2, rgba(128,128,128,.22))' } },
                       ...(ch.sections || []).map((sec) => h('div', { key: sec.id, style: { marginBottom: 10 } },
-                        h('div', { style: { fontSize: 12, fontWeight: 600, color: '#4b5563', marginBottom: 6 } },
+                        h('div', { style: { fontSize: 12, fontWeight: 600, color: 'var(--dsw-alias-label-secondary, inherit)', marginBottom: 6 } },
                           `${sec.title}（${sec.masteryPct}%）`),
                         ...(sec.topicIds || []).map((tid) => {
                           const t = topicMap.get(tid)
@@ -372,7 +385,7 @@ window.__ModuleLoader__.load({
                             style: {
                               display: 'flex', alignItems: 'center', gap: 8, padding: '7px 10px',
                               marginBottom: 6, borderRadius: 8, flexWrap: 'wrap',
-                              border: `1px solid ${STATUS_META[t.status]?.border || 'rgba(120,120,120,.2)'}`,
+                              border: `1px solid ${STATUS_META[t.status]?.border || 'var(--dsw-alias-border-l2, rgba(128,128,128,.22))'}`,
                               background: STATUS_META[t.status]?.bg || 'transparent',
                             },
                           },
@@ -382,7 +395,7 @@ window.__ModuleLoader__.load({
                                 h('span', { style: { fontWeight: 600 } }, t.title),
                                 h('code', { style: S.code }, t.topicId),
                               ),
-                              h('div', { style: { fontSize: 11.5, color: '#4b5563', marginTop: 2 } },
+                              h('div', { style: { fontSize: 11.5, color: 'var(--dsw-alias-label-secondary, inherit)', marginTop: 2 } },
                                 [
                                   t.prerequisites.length > 0 ? `前置：${t.prerequisites.join(', ')}` : '基础起始点',
                                   t.downstreamImpactCount > 0 ? `下游影响：${t.downstreamImpactCount}` : '',
@@ -393,7 +406,7 @@ window.__ModuleLoader__.load({
                             h('span', { style: { ...S.code, width: 34, textAlign: 'right' } }, `${t.masteryScore}%`),
                             h('button', {
                               onClick: () => onGenerateForTopic([t.topicId], `${t.title} 针对性复习卷`),
-                              style: { ...S.btn, padding: '2px 8px', background: '#ffffff' },
+                              style: { ...S.btn, padding: '2px 8px', background: 'var(--dsw-alias-bg-layer-2, rgba(128,128,128,.12))' },
                             }, '生成复习卷'),
                           )
                         }),
@@ -483,11 +496,11 @@ window.__ModuleLoader__.load({
           h('button', { onClick: () => setShowNew((v) => !v), style: { ...S.btnPrimary, marginLeft: 'auto' } },
             showNew ? '收起表单' : '新增题目'),
         ),
-        msg ? h('div', { style: { ...S.hint, color: '#059669', marginBottom: 8 } }, msg) : null,
-        err ? h('div', { style: { ...S.hint, color: '#dc2626', marginBottom: 8 } }, err) : null,
+        msg ? h('div', { style: { ...S.hint, color: 'var(--dsw-alias-state-success-primary, #059669)', marginBottom: 8 } }, msg) : null,
+        err ? h('div', { style: { ...S.hint, color: 'var(--dsw-alias-state-error-primary, #dc2626)', marginBottom: 8 } }, err) : null,
 
         showNew
-          ? h('div', { style: { ...S.card, background: 'var(--dsh-fill-secondary, rgba(120,120,120,.05))' } },
+          ? h('div', { style: { ...S.card, background: 'var(--dsw-alias-bg-layer-2, rgba(128,128,128,.06))' } },
               h('div', { style: { fontWeight: 600, marginBottom: 6 } }, '新增诊断题'),
               h('textarea', {
                 placeholder: '输入题干内容…',
@@ -535,7 +548,7 @@ window.__ModuleLoader__.load({
               ? h('div', {
                   style: {
                     marginTop: 10, padding: '10px 12px', borderRadius: 8,
-                    background: 'var(--dsh-fill-secondary, rgba(120,120,120,.06))',
+                    background: 'var(--dsw-alias-bg-layer-2, rgba(128,128,128,.06))',
                   },
                 },
                   h('div', { style: { display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', marginBottom: 8 } },
@@ -667,7 +680,7 @@ window.__ModuleLoader__.load({
             h('button', { onClick: () => runGenerate(), disabled: busy, style: S.btnPrimary },
               busy ? '生成中…' : '生成并保存复习卷'),
           ),
-          err ? h('div', { style: { ...S.hint, color: '#dc2626', marginTop: 6 } }, err) : null,
+          err ? h('div', { style: { ...S.hint, color: 'var(--dsw-alias-state-error-primary, #dc2626)', marginTop: 6 } }, err) : null,
         ),
 
         sheet
@@ -686,14 +699,14 @@ window.__ModuleLoader__.load({
                     sandbox: '',
                     srcDoc: sheet.html,
                     style: {
-                      width: '100%', height: 340, border: '1px solid var(--dsh-border, rgba(120,120,120,.28))',
+                      width: '100%', height: 340, border: '1px solid var(--dsw-alias-border-l2, rgba(128,128,128,.28))',
                       borderRadius: 8, background: '#ffffff',
                     },
                   })
                 : h('pre', {
                     style: {
                       ...S.code, whiteSpace: 'pre-wrap', maxHeight: 320, overflow: 'auto',
-                      padding: 10, borderRadius: 8, background: 'var(--dsh-fill-secondary, rgba(120,120,120,.06))',
+                      padding: 10, borderRadius: 8, background: 'var(--dsw-alias-bg-layer-2, rgba(128,128,128,.06))',
                     },
                   }, sheet.markdown),
             )
