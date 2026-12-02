@@ -8,7 +8,7 @@
  * @module @louisultra/dsh-checkpoint/http
  */
 import { mkdir, readdir, readFile, realpath, rename, unlink, writeFile } from 'node:fs/promises'
-import { dirname, extname, join, relative, resolve, sep } from 'node:path'
+import { basename, dirname, extname, join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
   applyCurriculumToStore,
@@ -29,6 +29,12 @@ import {
   type SheetSelectionMode,
 } from './core/index.ts'
 
+export interface WorkspaceEntry {
+  readonly id: string
+  readonly path: string
+  readonly name: string
+}
+
 export interface ConnectionLike {
   readonly fetch?: {
     readonly register?: (route: {
@@ -41,7 +47,8 @@ export interface ConnectionLike {
 }
 
 export interface HttpContext {
-  readonly workspace: (request?: Request) => string
+  readonly workspace: (request?: Request) => string | undefined
+  readonly workspaces?: () => readonly WorkspaceEntry[]
   readonly storePath?: () => string
   readonly log?: (message: string) => void
   readonly withWrite?: <T>(path: string, task: () => Promise<T>) => Promise<T>
@@ -157,6 +164,14 @@ export function registerHttp(ctx: HttpContext, connection: ConnectionLike | unde
     }
   }
 
+  const requireWorkspace = (request: Request): { readonly ws: string } | { readonly response: Response } => {
+    const ws = ctx.workspace(request)
+    if (typeof ws !== 'string' || ws.trim().length === 0) {
+      return { response: json({ error: '未检测到可用工作区，请先在左侧栏打开或选择工作区' }, 400) }
+    }
+    return { ws }
+  }
+
   const readJsonBody = async (request: Request): Promise<{ body: Record<string, unknown> } | { error: string }> => {
     try {
       const parsed: unknown = await request.json()
@@ -169,13 +184,34 @@ export function registerHttp(ctx: HttpContext, connection: ConnectionLike | unde
     }
   }
 
+  // 0. Registered workspaces list
+  register({
+    path: '/api/checkpoint/workspaces',
+    methods: ['GET'],
+    requestBody: 'buffered',
+    fetch: guard(async (request) => {
+      const list = ctx.workspaces?.()
+      if (list !== undefined) {
+        return json({ workspaces: list })
+      }
+      const single = ctx.workspace(request)
+      return json({
+        workspaces: typeof single === 'string' && single.length > 0
+          ? [{ id: 'default', path: single, name: basename(single) || single }]
+          : [],
+      })
+    }),
+  })
+
   // 1. State + full diagnosis + available curricula
   register({
     path: '/api/checkpoint/state',
     methods: ['GET'],
     requestBody: 'buffered',
     fetch: guard(async (request) => {
-      const ws = ctx.workspace(request)
+      const resolved = requireWorkspace(request)
+      if ('response' in resolved) return resolved.response
+      const ws = resolved.ws
       const rel = storeRelPath()
       const storeAbs = await withinWorkspace(ws, rel)
       if (storeAbs === undefined) return json({ error: 'configured storePath escapes the workspace' }, 400)
@@ -204,12 +240,14 @@ export function registerHttp(ctx: HttpContext, connection: ConnectionLike | unde
     methods: ['POST'],
     requestBody: 'buffered',
     fetch: guard(async (request) => {
+      const resolved = requireWorkspace(request)
+      if ('response' in resolved) return resolved.response
       const parsed = await readJsonBody(request)
       if ('error' in parsed) return json({ error: parsed.error }, 400)
       const source = typeof parsed.body.source === 'string' ? parsed.body.source.trim() : ''
       if (source.length === 0) return json({ error: 'source is required' }, 400)
 
-      const ws = ctx.workspace(request)
+      const ws = resolved.ws
       const storeAbs = await withinWorkspace(ws, storeRelPath())
       if (storeAbs === undefined) return json({ error: 'store path escapes workspace' }, 400)
 
@@ -255,9 +293,11 @@ export function registerHttp(ctx: HttpContext, connection: ConnectionLike | unde
     methods: ['POST'],
     requestBody: 'buffered',
     fetch: guard(async (request) => {
+      const resolved = requireWorkspace(request)
+      if ('response' in resolved) return resolved.response
       const parsed = await readJsonBody(request)
       if ('error' in parsed) return json({ error: parsed.error }, 400)
-      const ws = ctx.workspace(request)
+      const ws = resolved.ws
       const storeAbs = await withinWorkspace(ws, storeRelPath())
       if (storeAbs === undefined) return json({ error: 'store path escapes workspace' }, 400)
       const body = parsed.body
@@ -296,12 +336,14 @@ export function registerHttp(ctx: HttpContext, connection: ConnectionLike | unde
     methods: ['POST'],
     requestBody: 'buffered',
     fetch: guard(async (request) => {
+      const resolved = requireWorkspace(request)
+      if ('response' in resolved) return resolved.response
       const parsed = await readJsonBody(request)
       if ('error' in parsed) return json({ error: parsed.error }, 400)
       const rawList = Array.isArray(parsed.body.attempts) ? parsed.body.attempts : []
       if (rawList.length === 0) return json({ error: 'attempts must be a non-empty array' }, 400)
 
-      const ws = ctx.workspace(request)
+      const ws = resolved.ws
       const storeAbs = await withinWorkspace(ws, storeRelPath())
       if (storeAbs === undefined) return json({ error: 'store path escapes workspace' }, 400)
 
@@ -342,10 +384,12 @@ export function registerHttp(ctx: HttpContext, connection: ConnectionLike | unde
     methods: ['POST'],
     requestBody: 'buffered',
     fetch: guard(async (request) => {
+      const resolved = requireWorkspace(request)
+      if ('response' in resolved) return resolved.response
       const parsed = await readJsonBody(request)
       if ('error' in parsed) return json({ error: parsed.error }, 400)
       const body = parsed.body
-      const ws = ctx.workspace(request)
+      const ws = resolved.ws
       const storeAbs = await withinWorkspace(ws, storeRelPath())
       if (storeAbs === undefined) return json({ error: 'store path escapes workspace' }, 400)
 

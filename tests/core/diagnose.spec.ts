@@ -35,6 +35,10 @@ describe('diagnoseMastery (defect-priority & prerequisite propagation)', () => {
     expect(vec.testedCount).toBe(0)
     expect(vec.defectCount).toBe(1)
     expect(vec.status).toBe('weak')
+    // P0 invariant: pure wrong/defect evidence NEVER raises mastery above 0%!
+    expect(vec.masteryScore).toBe(0)
+    expect(newton.status).toBe('weak')
+    expect(newton.masteryScore).toBe(0)
     expect(vec.downstreamImpactCount).toBe(9)
 
     // Root prerequisite `mech.vec-decomp` MUST outrank downstream `mech.newton-second`!

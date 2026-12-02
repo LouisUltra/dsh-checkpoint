@@ -321,16 +321,20 @@ export function diagnoseMastery(
       reason = '尚未练习'
     } else if (unredeemedDefects > 0) {
       // Defect priority rule: even a non-tested prerequisite topic with a recorded defect is `weak`.
+      // Pure wrong/defect evidence (0 correct answers) must stay at 0% so mistakes never raise mastery.
       status = 'weak'
-      const penalty = Math.min(85, unredeemedDefects * 32 + wrongCount * 12)
-      const base = accuracy !== undefined ? accuracy * 65 : 22
-      masteryScore = Math.max(5, Math.min(48, Math.round(base - penalty * 0.45 + 15)))
+      if (correctCount === 0) {
+        masteryScore = 0
+      } else {
+        const penalty = Math.min(60, unredeemedDefects * 18 + wrongCount * 8)
+        masteryScore = Math.max(0, Math.min(48, Math.round((accuracy ?? 0) * 65 - penalty * 0.45)))
+      }
       reason = testedCount === 0
         ? `非直接考察前置点出现 ${defectCount} 次归因薄弱记录`
         : `存在 ${defectCount} 次未消除薄弱步骤归因（正确率 ${Math.round((accuracy ?? 0) * 100)}%）`
     } else if (wrongCount > 0 && ((accuracy ?? 0) < 0.6 || lastTwoWrong)) {
       status = 'weak'
-      masteryScore = Math.max(8, Math.min(54, Math.round((accuracy ?? 0) * 85)))
+      masteryScore = correctCount === 0 ? 0 : Math.max(0, Math.min(54, Math.round((accuracy ?? 0) * 85)))
       reason = lastTwoWrong
         ? `最近连续两次作答错误（正确率 ${Math.round((accuracy ?? 0) * 100)}%）`
         : `正确率偏低（${correctCount}/${testedCount}，${Math.round((accuracy ?? 0) * 100)}%）`

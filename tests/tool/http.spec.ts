@@ -85,9 +85,10 @@ describe('Checkpoint HTTP routes', () => {
     expect(registerHttp({ workspace: () => '/tmp' }, {})).toBe(false)
   })
 
-  it('registers all 6 /api/checkpoint/* routes with explicit buffered requestBody', async () => {
+  it('registers all 7 /api/checkpoint/* routes with explicit buffered requestBody and returns 400 when no workspace exists', async () => {
     const routes = mount(await makeWorkspace())
     for (const p of [
+      '/api/checkpoint/workspaces',
       '/api/checkpoint/state',
       '/api/checkpoint/load-curriculum',
       '/api/checkpoint/item',
@@ -99,6 +100,13 @@ describe('Checkpoint HTTP routes', () => {
       expect(r, p).toBeDefined()
       expect(r?.requestBody).toBe('buffered')
     }
+
+    const noWsRoutes = new Map<string, Registered>()
+    registerHttp({ workspace: () => undefined, workspaces: () => [] }, {
+      fetch: { register: (route: Registered) => { noWsRoutes.set(route.path, route) } },
+    })
+    expect((await getJson(noWsRoutes, '/api/checkpoint/state')).status).toBe(400)
+    expect((await getJson(noWsRoutes, '/api/checkpoint/workspaces')).body.workspaces).toEqual([])
   })
 
   it('returns empty initial state and lists valid workspace curriculum JSONs', async () => {

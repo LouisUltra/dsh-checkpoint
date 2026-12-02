@@ -142,6 +142,9 @@ const STATE_BODY = {
 function mockFetch(): ReturnType<typeof vi.fn> {
   const fetchMock = vi.fn(async (input: unknown, init?: unknown) => {
     const url = String(input)
+    if (url.startsWith('/api/checkpoint/workspaces')) {
+      return new Response(JSON.stringify({ workspaces: [{ id: 'ws-1', path: '/tmp/checkpoint-demo', name: 'checkpoint-demo' }] }), { status: 200 })
+    }
     if (url.startsWith('/api/checkpoint/state')) return new Response(JSON.stringify(STATE_BODY), { status: 200 })
     if (url.startsWith('/api/checkpoint/skills')) {
       return new Response(JSON.stringify({
@@ -179,17 +182,20 @@ afterEach(() => {
 })
 
 describe('Checkpoint 4-tab panel UI', () => {
-  it('renders header, 4 tabs, mastery summary, and weakest Top remediation cards', async () => {
+  it('renders ARIA tablist, mastery summary, and weakest Top remediation cards', async () => {
     const Panel = loadPanel()
     render(React.createElement(Panel))
 
     expect(screen.getByText('知新 知识诊断')).toBeTruthy()
+    expect(screen.getByRole('tablist')).toBeTruthy()
     for (const label of ['概览', '知识热力树', '题库与作答', '导出与技能']) {
-      expect(screen.getByRole('button', { name: label })).toBeTruthy()
+      expect(screen.getByRole('tab', { name: label })).toBeTruthy()
     }
     await waitFor(() => expect(screen.getByText('58%')).toBeTruthy())
     expect(screen.getByText('矢量正交分解与合成')).toBeTruthy()
     expect(screen.getByText(/概念误解：2/)).toBeTruthy()
+    // Single workspace hides picker
+    expect(screen.queryByLabelText('切换工作区')).toBeNull()
   })
 
   it('switches to heatmap tree, toggles dual-axis review view, and triggers one-click sheet generation', async () => {
@@ -198,7 +204,7 @@ describe('Checkpoint 4-tab panel UI', () => {
     render(React.createElement(Panel))
     await waitFor(() => expect(screen.getByText('58%')).toBeTruthy())
 
-    fireEvent.click(screen.getByRole('button', { name: '知识热力树' }))
+    fireEvent.click(screen.getByRole('tab', { name: '知识热力树' }))
     expect(await screen.findByText('第一章 质点运动学')).toBeTruthy()
     expect(screen.getByText('匀变速直线运动规律')).toBeTruthy()
 
@@ -209,61 +215,82 @@ describe('Checkpoint 4-tab panel UI', () => {
     // One-click generate sheet transitions to 导出与技能 and posts to /api/checkpoint/sheet
     fireEvent.click(screen.getByRole('button', { name: '一键生成专题卷' }))
     await waitFor(() => expect(screen.getByTitle('A4 复习卷预览')).toBeTruthy())
-    expect(fetchMock.mock.calls.some(call => String(call[0]) === '/api/checkpoint/sheet')).toBe(true)
+    expect(fetchMock.mock.calls.some(call => String(call[0]).startsWith('/api/checkpoint/sheet'))).toBe(true)
   })
 
-  it('expands inline Concept Diagnostic Drawer and jumps directly to filtered practice', async () => {
+  it('expands inline Concept Diagnostic Drawer with indirect impact badge, deduplicates sheet button, and jumps to practice', async () => {
     const Panel = loadPanel()
     render(React.createElement(Panel))
     await waitFor(() => expect(screen.getByText('58%')).toBeTruthy())
 
-    fireEvent.click(screen.getByRole('button', { name: '知识热力树' }))
+    fireEvent.click(screen.getByRole('tab', { name: '知识热力树' }))
     const conceptTitle = await screen.findByText('矢量正交分解与合成')
     fireEvent.click(conceptTitle)
 
-    expect(await screen.findByTestId('concept-drawer-mech.vec-decomp')).toBeTruthy()
-    fireEvent.click(screen.getByRole('button', { name: '立即针对练习 →' }))
+    const drawer = await screen.findByTestId('concept-drawer-mech.vec-decomp')
+    expect(drawer).toBeTruthy()
+    expect(screen.getByTestId('checkpoint-indirect-impact').textContent).toContain('+4 间接波及')
 
+    fireEvent.click(screen.getByRole('button', { name: '立即针对练习 →' }))
     await waitFor(() => expect(screen.getByText(/聚焦：矢量正交分解与合成/)).toBeTruthy())
     expect(screen.getByText('斜面重力分解基础题')).toBeTruthy()
   })
 
-  it('records an inline mistake using A/B/C/D choice rows, attribution callout, and mastery delta display', async () => {
+  it('hides solutionHint behind collapsible toggle, splits A-E choice cards with shortcuts, and patches state in place', async () => {
     const fetchMock = mockFetch()
     const Panel = loadPanel()
     render(React.createElement(Panel))
     await waitFor(() => expect(screen.getByText('58%')).toBeTruthy())
 
-    fireEvent.click(screen.getByRole('button', { name: '题库与作答' }))
+    const stateCallsBefore = fetchMock.mock.calls.filter(c => String(c[0]).startsWith('/api/checkpoint/state')).length
+    fireEvent.click(screen.getByRole('tab', { name: '题库与作答' }))
     expect(await screen.findByText('斜面重力分解基础题')).toBeTruthy()
+
+    // Hint hidden by default until user clicks 查看提示
+    expect(screen.queryByTestId('solution-hint-mech-001')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: '查看提示' }))
+    expect(screen.getByTestId('solution-hint-mech-001')).toBeTruthy()
 
     fireEvent.click(screen.getAllByRole('button', { name: '记录作答' })[0]!)
     expect(screen.getByTestId('checkpoint-attribution-callout')).toBeTruthy()
     const radios = screen.getAllByRole('radio')
-    expect(radios.length).toBe(4)
-    fireEvent.click(radios[2]!)
+    expect(radios.length).toBe(5)
+
+    // Scoped keyboard shortcut 'e' selects reading mistake cause
+    fireEvent.keyDown(window, { key: 'e' })
+    expect(radios[4]!.getAttribute('aria-checked')).toBe('true')
+
     fireEvent.click(screen.getByRole('button', { name: '提交记录' }))
-    await waitFor(() => expect(screen.getByTestId('checkpoint-mastery-delta')).toBeTruthy())
+    const delta = await screen.findByTestId('checkpoint-mastery-delta')
+    expect(delta).toBeTruthy()
+    expect(delta.textContent).not.toContain('+')
     expect(screen.getByText(/已记录 mech-001/)).toBeTruthy()
-    expect(fetchMock.mock.calls.some(call => String(call[0]) === '/api/checkpoint/attempts')).toBe(true)
+    expect(fetchMock.mock.calls.some(call => String(call[0]).startsWith('/api/checkpoint/attempts'))).toBe(true)
+    // Patched state in place without redundant /api/checkpoint/state rescan!
+    expect(fetchMock.mock.calls.filter(c => String(c[0]).startsWith('/api/checkpoint/state')).length).toBe(stateCallsBefore)
   })
 
-  it('renders bundled skill, elevated A4 paper-on-desk frame, and Markdown preview in export tab', async () => {
+  it('renders bundled skill, elevated A4 paper-on-desk frame with Print/Download buttons, and Markdown preview', async () => {
     const Panel = loadPanel()
     render(React.createElement(Panel))
     await waitFor(() => expect(screen.getByText('58%')).toBeTruthy())
 
-    fireEvent.click(screen.getByRole('button', { name: '导出与技能' }))
+    fireEvent.click(screen.getByRole('tab', { name: '导出与技能' }))
     expect(await screen.findByText('error-diagnosis')).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: '生成并保存复习卷' }))
     await waitFor(() => expect(screen.getByTitle('A4 复习卷预览')).toBeTruthy())
     expect(screen.getByTestId('checkpoint-a4-desk')).toBeTruthy()
+    expect(screen.getByRole('button', { name: '打印 / 导出 PDF' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: '下载 HTML' })).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Markdown' }))
     expect(screen.getByText(/# 复习卷/)).toBeTruthy()
   })
 
   it('shows structured failure box with retry button when API fails', async () => {
-    globalThis.fetch = vi.fn(async () => new Response(JSON.stringify({ error: 'store unreachable' }), { status: 500 })) as unknown as typeof fetch
+    globalThis.fetch = vi.fn(async (input: unknown) => {
+      if (String(input).startsWith('/api/checkpoint/workspaces')) return new Response(JSON.stringify({ workspaces: [] }), { status: 200 })
+      return new Response(JSON.stringify({ error: 'store unreachable' }), { status: 500 })
+    }) as unknown as typeof fetch
     const Panel = loadPanel()
     render(React.createElement(Panel))
 
@@ -277,7 +304,7 @@ describe('Checkpoint 4-tab panel UI', () => {
     render(React.createElement(Panel))
     await waitFor(() => expect(screen.getByText('58%')).toBeTruthy())
 
-    fireEvent.click(screen.getByRole('button', { name: '知识热力树' }))
+    fireEvent.click(screen.getByRole('tab', { name: '知识热力树' }))
     const chapterHeader = await screen.findByText('第一章 质点运动学')
     expect(screen.getByText('匀变速直线运动规律')).toBeTruthy()
 
@@ -291,6 +318,7 @@ describe('Checkpoint 4-tab panel UI', () => {
   it('opens new-item form in items tab and posts to /api/checkpoint/item', async () => {
     const fetchMock = vi.fn(async (input: unknown, init?: unknown) => {
       const url = String(input)
+      if (url.startsWith('/api/checkpoint/workspaces')) return new Response(JSON.stringify({ workspaces: [{ id: 'ws-1', path: '/tmp/checkpoint-demo', name: 'checkpoint-demo' }] }), { status: 200 })
       if (url.startsWith('/api/checkpoint/state')) return new Response(JSON.stringify(STATE_BODY), { status: 200 })
       if (url.startsWith('/api/checkpoint/item') && init !== undefined) {
         return new Response(JSON.stringify({ action: 'added', item: { id: 'item-099' }, store: STATE_BODY.store, diagnosis: STATE_BODY.diagnosis }), { status: 200 })
@@ -303,20 +331,23 @@ describe('Checkpoint 4-tab panel UI', () => {
     render(React.createElement(Panel))
     await waitFor(() => expect(screen.getByText('58%')).toBeTruthy())
 
-    fireEvent.click(screen.getByRole('button', { name: '题库与作答' }))
+    fireEvent.click(screen.getByRole('tab', { name: '题库与作答' }))
     fireEvent.click(await screen.findByRole('button', { name: '新增题目' }))
     fireEvent.change(screen.getByPlaceholderText('输入题干内容…'), { target: { value: '新增检验题目' } })
     fireEvent.click(screen.getByRole('button', { name: '保存题目' }))
 
     await waitFor(() => expect(screen.getByText(/已保存题目 item-099/)).toBeTruthy())
-    expect(fetchMock.mock.calls.some(call => String(call[0]) === '/api/checkpoint/item')).toBe(true)
+    expect(fetchMock.mock.calls.some(call => String(call[0]).startsWith('/api/checkpoint/item'))).toBe(true)
   })
 
   it('renders onboarding prompt when no curriculum is loaded yet', async () => {
-    globalThis.fetch = vi.fn(async () => new Response(JSON.stringify({
-      ...STATE_BODY,
-      diagnosis: { ...STATE_BODY.diagnosis, curriculumTitle: undefined, summary: { totalTopics: 0, mastered: 0, needsReview: 0, weak: 0, unpracticed: 0, masteryPct: 0, totalItems: 0, totalAttempts: 0, mistakeCauses: {} }, rankedRemediation: [] },
-    }), { status: 200 })) as unknown as typeof fetch
+    globalThis.fetch = vi.fn(async (input: unknown) => {
+      if (String(input).startsWith('/api/checkpoint/workspaces')) return new Response(JSON.stringify({ workspaces: [] }), { status: 200 })
+      return new Response(JSON.stringify({
+        ...STATE_BODY,
+        diagnosis: { ...STATE_BODY.diagnosis, curriculumTitle: undefined, summary: { totalTopics: 0, mastered: 0, needsReview: 0, weak: 0, unpracticed: 0, masteryPct: 0, totalItems: 0, totalAttempts: 0, mistakeCauses: {} }, rankedRemediation: [] },
+      }), { status: 200 })
+    }) as unknown as typeof fetch
     const Panel = loadPanel()
     render(React.createElement(Panel))
 
